@@ -111,3 +111,5 @@ Not tested yet: recovery when the capture helper is killed, sounds inside the ap
 - GitHub gives a SHA-256 for each release file. A download that doesn't match is refused. This catches damage, not someone with access to the GitHub account.
 - `release.ps1` keeps the release as a draft until its file is uploaded.
 - The repository address is in `Directory.Build.props`. If it moves, existing copies need one update from the old address first.
+- Tested for real: a throwaway copy built as 1.0.9 found 1.1.0 on GitHub in 2.7 s, then downloaded, swapped and restarted in about 1 s. Its paused Recorder stayed paused. `WorkLapse.ViewerShots ... real-update` does this; run it on another desktop.
+- `WorkLapse.Tests` now always uses its own temporary folder. Run from `release.ps1`, it had written test values into the real `settings.json`; that file was restored from a backup.

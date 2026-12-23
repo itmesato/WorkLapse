@@ -13,7 +13,7 @@ using WorkLapse.Core;
 using WorkLapse.Viewer;
 
 // Opens the Viewer far off screen, without taking focus, and checks and photographs it with sample captures.
-// Usage: WorkLapse.ViewerShots <data folder> <folder with .jpg captures> <output folder> [export|features|update]
+// Usage: WorkLapse.ViewerShots <data folder> <folder with .jpg captures> <output folder> [export|features|update|real-update]
 // Run it with the published app's settings, or it can pass while the app crashes:
 //   dotnet exec --runtimeconfig <App>\WorkLapse.Viewer.runtimeconfig.json WorkLapse.ViewerShots.dll ...
 static class Shots
@@ -34,7 +34,7 @@ static class Shots
         SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext()); // what a real click has
         try
         {
-            if (export) Export(args[1]); else if (args.Contains("features")) Features(args[1]); else if (args.Contains("update")) Updates(); else Pictures(args[1]);
+            if (export) Export(args[1]); else if (args.Contains("features")) Features(args[1]); else if (args.Contains("update")) Updates(); else if (args.Contains("real-update")) RealUpdate(); else Pictures(args[1]);
             Console.WriteLine("done");
             return 0;
         }
@@ -344,6 +344,29 @@ static class Shots
         w = Open(); Wait(3000); w.Close();
         Check("switched off, it doesn't contact GitHub", fake.Asked.Count == asked);
         if (failed > 0) throw new Exception(failed + " checks failed");
+    }
+
+    /// <summary>
+    /// Really updates the copy of WorkLapse this file sits beside, from GitHub. Only for a throwaway copy built with an
+    /// older -p:Version. It starts the new version's window, so run it on another desktop.
+    /// </summary>
+    static void RealUpdate()
+    {
+        void Log(string s) => File.AppendAllText(Path.Combine(output, "real-update.txt"), s + "\n");
+        try
+        {
+            if (Path.GetFullPath(AppContext.BaseDirectory).StartsWith(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "WorkLapse"), StringComparison.OrdinalIgnoreCase)) throw new Exception("this is the installed copy");
+            MainWindow w = Open();
+            var clock = Stopwatch.StartNew();
+            Until(() => Find<Button>(w, "UpdateButton").IsVisible, 20000);
+            Log($"{Updater.Current} offers: {Find<Button>(w, "UpdateButton").Content} after {clock.ElapsedMilliseconds} ms");
+            Click(w, "UpdateButton"); Wait(200);
+            clock.Restart();
+            Inside<Button>(Find<Border>(w, "Card")).Single(b => b.Content as string == "Update now").RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            Until(() => !w.IsVisible, 40000);
+            Log(w.IsVisible ? "not updated: " + string.Join(" | ", Inside<TextBlock>(Find<Border>(w, "Card")).Select(t => t.Text)) : $"updated and closed after {clock.ElapsedMilliseconds} ms");
+        }
+        catch (Exception e) { Log(e.ToString()); throw; }
     }
 
     static void Export(string source)

@@ -1,6 +1,11 @@
 using WorkLapse.Core;
 
 // A small runner with no packages to download. Each test throws when something is wrong.
+// Always a throwaway folder: these tests write settings, and must never reach the real ones.
+string testData = Path.Combine(Path.GetTempPath(), "WorkLapse.Tests." + Environment.ProcessId);
+Environment.SetEnvironmentVariable("WORKLAPSE_DATA", testData);
+if (AppPaths.Data != testData) throw new Exception("The tests are not in their own folder.");
+
 int failed = 0;
 void Test(string name, Action body)
 {
@@ -219,5 +224,6 @@ if (args is ["--icon", var iconFile])
         w.Write(new byte[(s + 31) / 32 * 4 * s]);
     }
 }
+if (Directory.Exists(testData)) Directory.Delete(testData, true);
 Console.WriteLine(failed == 0 ? "All tests passed." : $"{failed} failed.");
 return failed;
