@@ -13,7 +13,7 @@ WorkLapse quietly takes a snapshot every few seconds while you work in Blender, 
 [![Licence](https://img.shields.io/github/license/itmesato/WorkLapse?color=6f8faf)](LICENSE)
 ![Platform](https://img.shields.io/badge/platform-Windows%2011-6f8faf)
 
-### [Download for Windows](https://github.com/itmesato/WorkLapse/releases/latest/download/WorkLapse-Setup.exe)
+[![Download for Windows](https://img.shields.io/badge/Download_for_Windows-ff7a45?style=for-the-badge&logoColor=white)](https://github.com/itmesato/WorkLapse/releases/latest/download/WorkLapse-Setup.exe)
 
 [Features](#features) · [Screenshots](#screenshots) · [Install](#install) · [How to use it](#how-to-use-it) · [Privacy](#privacy) · [FAQ](#faq) · [Contributing](CONTRIBUTING.md)
 
@@ -34,7 +34,7 @@ Recording your screen all day makes huge files and can slow down heavy projects.
 
 - **Records by itself.** Snapshots are taken only while a creative app is in front and you're active. Browsers, chats and games are ignored.
 - **Light.** The part that runs all day is a tiny tray program using under 3 MB of memory. The main window closes completely when you close it.
-- **Follows you across monitors.** It records the screen you're working on, including a pen display.
+- **Follows you across monitors.** It records the screen you're working on, not the one with your music on it.
 - **One timeline for everything.** See your work by app, day or week, with breaks removed, and scrub through it instantly.
 - **Quick exports.** Choose a length, a shape (original, 1080p or vertical) and one video, one per app or one per session.
 - **Full quality.** Snapshots are saved at your monitor's own resolution, or smaller to save space.
@@ -45,12 +45,12 @@ Recording your screen all day makes huge files and can slow down heavy projects.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/day.png" alt="Day view with a preview and a timeline of four apps"><br><b>Your day.</b> One row for each app, one block for each session.</td>
-    <td width="50%"><img src="docs/images/week.png" alt="Week view showing three days of work"><br><b>Your week.</b> The same timeline across several days.</td>
+    <td width="50%" valign="top"><img src="docs/images/day.png" alt="Day view with a preview and a timeline of four apps"><br><b>Your day.</b> One row for each app, one block for each session.</td>
+    <td width="50%" valign="top"><img src="docs/images/week.png" alt="Week view showing three days of work"><br><b>Your week.</b> The same timeline across several days.</td>
   </tr>
   <tr>
-    <td><img src="docs/images/export.png" alt="Export window with length, shape and number of videos"><br><b>Export.</b> Three choices and one button.</td>
-    <td><img src="docs/images/settings.png" alt="Settings page with apps and snapshot options"><br><b>Settings.</b> Choose the apps, how often, the image size and the screen.</td>
+    <td valign="top"><img src="docs/images/export.png" alt="Export window with length, shape and number of videos"><br><b>Export.</b> Three choices and one button.</td>
+    <td valign="top"><img src="docs/images/settings.png" alt="Settings page with apps and snapshot options"><br><b>Settings.</b> Choose the apps, how often, the image size and the screen.</td>
   </tr>
   <tr>
     <td colspan="2"><img src="docs/images/apps.png" alt="Apps view with a card for each app"><br><b>Your apps.</b> Open one to see everything you've ever recorded in it.</td>
@@ -99,7 +99,7 @@ WorkLapse lives beside the clock. Click its icon to open your day, or right-clic
 
 ### Supported apps
 
-| | |
+| Type | Apps |
 |---|---|
 | **3D** | Blender, Houdini, ZBrush, Maya, Cinema 4D, 3ds Max |
 | **Texturing** | Substance Painter, Substance Designer |
@@ -132,7 +132,7 @@ flowchart LR
 
 WorkLapse is two small programs. The **Recorder** is native code with no UI framework, so it can run all day unnoticed. The **Viewer** has the timeline, export and settings, and uses memory only while its window is open. Snapshots are ordinary JPG files in dated folders, so your work is never locked inside WorkLapse.
 
-| Measured on one PC | |
+| Measured on one PC | Result |
 |---|---|
 | Tray program, waiting | 1 to 2.5 MB of memory |
 | Recording a 1080p screen | 20 MB of memory |
@@ -175,7 +175,7 @@ Some shortcuts only start a launcher. Open the app itself, then use **Settings >
 <summary><b>Where are my files?</b></summary>
 <br>
 
-| | |
+| Files | Folder |
 |---|---|
 | Snapshots | `Pictures\Worklapse` (you can change this) |
 | Videos | `%USERPROFILE%\WorkLapse\Exports` |
