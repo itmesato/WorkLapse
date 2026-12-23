@@ -1,14 +1,24 @@
 # WorkLapse
 
-Quietly takes a snapshot of your screen every few seconds while you work in creative apps, then lets you scrub through your day and export timelapses. Your snapshots stay on this PC.
+A quiet timelapse recorder for creative work on Windows. It takes a snapshot of your screen every few seconds while you work in Blender, Houdini, Photoshop and other creative apps. Then you can scrub through your day and export timelapses.
 
-## Use it
+## [Download WorkLapse for Windows](https://github.com/itmesato/WorkLapse/releases/latest/download/WorkLapse-Setup.exe)
 
-1. Double-click **WorkLapse** in this folder. The first time, check the apps and press **Start**.
-2. Work as usual. The tray icon shows a dot while recording and turns into a small camera when it takes a snapshot.
-3. Click the tray icon to see your day. Right-click it to pause or quit. **Ctrl+Alt+P** also pauses.
+1. Open **WorkLapse-Setup.exe**. You don't need administrator rights or anything else installed.
+2. Windows may say it protected your PC, because the installer isn't signed. If you downloaded it from this page, click **More info**, then **Run anyway**.
+3. Check the list of apps and press **Start**. Nothing is recorded before that.
 
-In the window:
+Works on 64-bit Windows 11. It should also work on Windows 10 (2004 or later), but that hasn't been tested.
+
+## Your privacy
+
+- Snapshots stay on your PC, in `Pictures\Worklapse`. There is no account and no tracking.
+- WorkLapse goes online only to check GitHub for updates, and you can turn that off in Settings.
+- Each snapshot shows the **whole monitor**, including notifications and other visible windows. Check them before sharing.
+
+## Using it
+
+The tray icon shows a dot while recording and turns into a small camera when it takes a snapshot. Click it to see your day. Right-click it to pause or quit. **Ctrl+Alt+P** also pauses.
 
 | Do this | To |
 |---|---|
@@ -21,26 +31,22 @@ In the window:
 | Drag along the times, or hold Shift and drag | Select any range |
 | Esc | Clear the selection |
 
-The gear opens Settings: apps, how often, image size, screen and folder. To record another app, use **Add an app or shortcut** there. If a shortcut only starts a launcher, open the app and use **Add an open app** instead.
+The gear opens Settings: apps, how often, image size, screen and folder. To record another app, use **Add an app or shortcut**. If a shortcut only starts a launcher, open the app and use **Add an open app** instead.
 
-Snapshots are in `Pictures\Worklapse`. The program is in `%USERPROFILE%\WorkLapse\App`, videos in `...\Exports`, and settings in `...\settings.json`.
+**Exporting videos needs [FFmpeg](https://ffmpeg.org/download.html)**, a free video tool. WorkLapse finds it if it's on your PATH, in the WorkLapse folder, or came with Krita. Videos are saved in `%USERPROFILE%\WorkLapse\Exports`.
 
-Snapshots show the whole monitor, so check them before sharing client work. Windows may warn that the app isn't signed; that is expected for a personal app.
+## Updating and removing
 
-## Update it
+When a new version is out, **Update to ...** appears at the top of the window. To remove WorkLapse, use **Settings > Apps** in Windows. Your snapshots, videos and settings stay until you delete them.
 
-When a new version is out, **Update to ...** appears at the top of the window. Settings also has **Check for updates**. WorkLapse closes, updates and opens again by itself.
+## For developers
 
-This needs Git for Windows and a GitHub sign-in that can see this repository. If you're signed out, Settings shows a **Sign in** button.
-
-## Publish a new version
+You need the .NET 10 SDK, the Visual Studio C++ tools and Inno Setup 6.
 
 ```powershell
-.\release.ps1 1.2.0 "What changed"
+.\build.ps1                          # build into %USERPROFILE%\WorkLapse\App (quit WorkLapse first)
+dotnet run --project tests\WorkLapse.Tests
+.\release.ps1 1.3.0 "What changed"   # build, test, upload the code and publish; WorkLapse can stay open
 ```
 
-This builds, tests, uploads the code and publishes the release. WorkLapse can stay open. Anything saved in this folder is uploaded, except what `.gitignore` lists.
-
-## Build it
-
-Quit WorkLapse, then run `build.ps1` in PowerShell. Tests: `dotnet run --project tests\WorkLapse.Tests`.
+`release.ps1` uploads everything in this folder except what `.gitignore` lists. The plan is in [PLAN.md](PLAN.md), measurements and decisions are in [NOTES.md](NOTES.md).

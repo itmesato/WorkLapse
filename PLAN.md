@@ -201,8 +201,8 @@ Details:
 
 ### Updates
 
-- New versions come from this project's private GitHub releases. The Viewer checks when it opens and offers an update; nothing installs without a click.
-- It uses the GitHub sign-in kept by Git on this PC. WorkLapse never stores a password or token.
+- New versions come from this project's public GitHub releases. The Viewer checks when it opens and offers an update; nothing installs without a click.
+- No sign-in is needed.
 - The download is checked before use. If replacing files fails, the old version is put back.
 - A paused Recorder stays paused after an update.
 
@@ -324,6 +324,7 @@ Until Settings exists, edit the settings file by hand.
 - [ ] A full workday with no crash, missed sessions or memory growth
 - [ ] Low disk space and a missing folder are handled clearly
 - [ ] One folder with both programs and a short README
+- [x] An installer that needs no administrator rights and no separate .NET, with a clean uninstall that keeps captures and settings
 
 Windows SmartScreen may warn because the app isn't signed. That is expected for a personal app.
 

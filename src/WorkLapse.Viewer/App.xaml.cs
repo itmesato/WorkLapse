@@ -29,6 +29,7 @@ public partial class App : Application
         MainWindow = window;
         window.Show();
         Updater.CleanUp();
+        if (updated) Updater.TellWindows();
         if (updated) window.ShowCard(new QuestionCard("WorkLapse is up to date", $"This is version {Updater.Current}.", "OK", () => { window.CloseCard(); return Task.CompletedTask; }, cancel: false));
         ThreadPool.RegisterWaitForSingleObject(show, (_, _) => Dispatcher.BeginInvoke(window.BringToFront), null, Timeout.Infinite, false);
     }

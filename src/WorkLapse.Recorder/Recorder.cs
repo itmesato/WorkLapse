@@ -32,6 +32,9 @@ sealed unsafe class Recorder
     int failures, framesToday;
     string countedDay = "";
 
+    /// <summary>Windows 10 flashes a yellow border around the screen for the graphics-card method, so copy the desktop there.</summary>
+    static readonly bool PlainCopy = Environment.OSVersion.Version.Build < 22000;
+
     long Now => Environment.TickCount64;
 
     /// <summary>An update restarts this program. If it was paused, it must stay paused.</summary>
@@ -192,7 +195,7 @@ sealed unsafe class Recorder
             try
             {
                 helper.Send(new SnapOrder(s.Handle, letter, s.Width, s.Height, s.Bounds.Left, s.Bounds.Top, frontProcess, settings.JpegQuality,
-                    settings.SkipUnchanged, settings.CaptureMethod == "gdi", settings.MaxHeight, Path.Combine(folder, Naming.FileName(time, letter))));
+                    settings.SkipUnchanged, PlainCopy || settings.CaptureMethod == "gdi", settings.MaxHeight, Path.Combine(folder, Naming.FileName(time, letter))));
             }
             catch (Exception e) when (e is IOException or System.ComponentModel.Win32Exception) { Failed(); return; }
             time = time.AddMilliseconds(1);

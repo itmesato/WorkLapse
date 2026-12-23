@@ -128,16 +128,10 @@ sealed class SettingsPage : UserControl
     StackPanel Updates()
     {
         TextBlock result = Ui.Text("Updates come from GitHub. Nothing else in WorkLapse uses the internet.", "Note");
-        Button check = null!, signIn = null!;
+        Button check = null!;
         check = Ui.Button("Check for updates", () => _ = Check());
-        signIn = Ui.Button("Sign in", () => _ = SignIn());
-        signIn.Margin = new Thickness(0, 0, 8, 0);
-        signIn.Visibility = Visibility.Collapsed;
-        var buttons = new StackPanel { Orientation = Orientation.Horizontal };
-        buttons.Children.Add(signIn);
-        buttons.Children.Add(check);
         return Ui.Stack(
-            Ui.Row($"Version {Updater.Current}", buttons), result,
+            Ui.Row($"Version {Updater.Current}", check), result,
             Ui.Switch("Check when WorkLapse opens", S.CheckForUpdates, on => { S.CheckForUpdates = on; window.Apply(); }));
 
         async Task Check()
@@ -149,24 +143,11 @@ sealed class SettingsPage : UserControl
                 Update? found = await Updater.Check();
                 window.Offer(found);
                 result.Text = found is null ? "You have the newest version." : $"Version {found.Version} is ready.";
-                signIn.Visibility = Visibility.Collapsed;
                 if (found is not null && IsVisible) window.ShowCard(new UpdateCard(window, found));
             }
-            catch (UpdateException e) { result.Text = e.Message; signIn.Visibility = e.SignIn ? Visibility.Visible : Visibility.Collapsed; }
+            catch (UpdateException e) { result.Text = e.Message; }
             catch (Exception e) when (e is System.Text.Json.JsonException or KeyNotFoundException or IOException or System.Net.Http.HttpRequestException or OperationCanceledException) { result.Text = "Checking didn't work. " + e.Message; }
             check.IsEnabled = true;
-        }
-
-        async Task SignIn()
-        {
-            signIn.IsEnabled = false;
-            result.Text = "Finish signing in on GitHub's page in your browser.";
-            using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(5));
-            bool ok = false;
-            try { ok = await Updater.OpenSignIn(limit.Token); result.Text = "You weren't signed in. Please try again."; }
-            catch (UpdateException e) { result.Text = e.Message; }
-            signIn.IsEnabled = true;
-            if (ok) await Check();
         }
     }
 

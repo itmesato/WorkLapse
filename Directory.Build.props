@@ -2,7 +2,7 @@
   <!-- Build output stays out of Documents: Controlled Folder Access blocks the compiler from writing there. -->
   <PropertyGroup>
     <ArtifactsPath>$(USERPROFILE)\WorkLapse\build</ArtifactsPath>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <!-- Where the app looks for updates -->
     <RepositoryUrl>https://github.com/itmesato/WorkLapse</RepositoryUrl>
   </PropertyGroup>

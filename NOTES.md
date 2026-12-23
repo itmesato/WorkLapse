@@ -52,7 +52,7 @@ Houdini frames on monitor A were 470 to 715 KB. At 2,900 frames a day that is ab
 
 ## Decisions
 
-- **Folders.** Controlled Folder Access (Windows ransomware protection) was on at first and blocked builds from writing in Documents. It was turned off during this session, not by Claude. Builds go to `%USERPROFILE%\WorkLapse`. The finished app should default to a captures folder outside Documents, Pictures, Videos and Desktop, and explain this if a write is refused.
+- **Folders.** Controlled Folder Access (Windows ransomware protection) can block builds from writing in Documents, so builds go to `%USERPROFILE%\WorkLapse`. The finished app should default to a captures folder outside Documents, Pictures, Videos and Desktop, and explain this if a write is refused.
 - **Sounds** are generated in code. The test program uses about 0.7 MB more memory after playing one.
 
 ## Build
@@ -106,10 +106,19 @@ Not tested yet: recovery when the capture helper is killed, sounds inside the ap
 
 ## Updates (23 Dec 2026)
 
-- `Updater.cs` is the only code that goes online. It asks `git credential fill` for the GitHub sign-in, never interactively, and sends it only to `api.github.com`.
+- `Updater.cs` is the only code that goes online. It asks only `api.github.com`, without signing in, since the repository is public from 1.2.0.
 - Windows allows renaming files that are in use, so old files become `.old`, new ones take their place, and the next start removes the `.old` files.
 - GitHub gives a SHA-256 for each release file. A download that doesn't match is refused. This catches damage, not someone with access to the GitHub account.
 - `release.ps1` keeps the release as a draft until its file is uploaded.
 - The repository address is in `Directory.Build.props`. If it moves, existing copies need one update from the old address first.
 - Tested for real: a throwaway copy built as 1.0.9 found 1.1.0 on GitHub in 2.7 s, then downloaded, swapped and restarted in about 1 s. Its paused Recorder stayed paused. `WorkLapse.ViewerShots ... real-update` does this; run it on another desktop.
 - `WorkLapse.Tests` now always uses its own temporary folder. Run from `release.ps1`, it had written test values into the real `settings.json`; that file was restored from a backup.
+
+## Installer (23 Dec 2026)
+
+- `installer.iss` makes `WorkLapse-Setup.exe` (47 MB) with Inno Setup 6. It installs for one person into `%LOCALAPPDATA%\Programs\WorkLapse`, or over an older copy in `%USERPROFILE%\WorkLapse\App`.
+- The Viewer brings its own .NET 10: 140 MB installed instead of 5 MB. Opening takes 0.7 s and 148 MB with sample days, on this PC.
+- `WorkLapse.exe --quit <folder>` closes only the copy in that folder. The installer and uninstaller use it.
+- Windows 10 can't hide the capture border, so WorkLapse uses the GDI method there. **Not tested on Windows 10**, or on any PC but this one.
+- The installer isn't signed, so SmartScreen warns. A signing certificate costs money every year.
+- The window tests used to open one normal, visible window by accident. They now stop if any test window is on the screen.

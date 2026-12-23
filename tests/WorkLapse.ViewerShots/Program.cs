@@ -28,8 +28,9 @@ static class Shots
         Directory.CreateDirectory(output);
         Directory.CreateDirectory(args[0]);
         bool export = args.Contains("export");
-        var app = new App();
-        app.InitializeComponent();
+        // Not the real App class: it opens its normal, visible window as soon as messages are handled.
+        var app = new Application();
+        app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/WorkLapse.Viewer;component/Theme.xaml", UriKind.Relative) });
         app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
         SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext()); // what a real click has
         try
@@ -289,7 +290,6 @@ static class Shots
             ? new HttpResponseMessage { Content = new ByteArrayContent(served) }
             : new HttpResponseMessage { Content = new StringContent($$"""{"tag_name":"{{tag}}","body":"Faster scrubbing.\nNew export shapes.","assets":[{"name":"WorkLapse.zip","url":"{{file}}","digest":"{{digest}}"}]}""") });
         Updater.Handler = fake;
-        Updater.SignIn = () => "test";
         T Get<T>(Task<T> t) { Until(() => t.IsCompleted, 5000); return t.GetAwaiter().GetResult(); }
         string Problem(Func<Task> act) { Task t = act(); Until(() => t.IsCompleted, 5000); return t.Exception?.InnerException is UpdateException e ? e.Message : t.Exception?.InnerException?.GetType().Name ?? ""; }
 
@@ -301,9 +301,8 @@ static class Shots
         tag = "v0.9.0";
         Check("an older version is not an update", Get(Updater.Check()) is null);
         code = HttpStatusCode.NotFound; Check("no release: " + Problem(() => Updater.Check()), Problem(() => Updater.Check()).StartsWith("No release"));
-        code = HttpStatusCode.Unauthorized; Check("expired sign-in is explained", Problem(() => Updater.Check()).Contains("expired"));
+        code = HttpStatusCode.Forbidden; Check("GitHub's limit is explained", Problem(() => Updater.Check()).Contains("limiting"));
         code = HttpStatusCode.OK; tag = "v99.0.0";
-        Updater.SignIn = () => null; Check("signed out is explained", Problem(() => Updater.Check()).Contains("Sign in")); Updater.SignIn = () => "test";
 
         var progress = new Progress<double>();
         string folder = Get(Updater.Download(u, progress, default));
@@ -450,6 +449,7 @@ static class Shots
 
     static void Shot(MainWindow w, string name, double scale = 1)
     {
+        foreach (Window x in Application.Current.Windows) if (x.Left > -20000) throw new Exception("a test window is on the screen");
         var content = (FrameworkElement)w.Content;
         var picture = new RenderTargetBitmap((int)(content.ActualWidth * scale), (int)(content.ActualHeight * scale), 96 * scale, 96 * scale, PixelFormats.Pbgra32);
         var back = new DrawingVisual();
