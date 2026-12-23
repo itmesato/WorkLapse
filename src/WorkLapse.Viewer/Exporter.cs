@@ -12,10 +12,15 @@ static class Exporter
 {
     static readonly Dictionary<(string, int, int), (string Name, string[] Options)> known = [];
 
-    /// <summary>Next to the app, on the PATH, or the copy that comes with Krita.</summary>
+    /// <summary>Where the install button puts FFmpeg. Outside the app's folder, so updates leave it alone.</summary>
+    public static string OwnFfmpeg => Path.Combine(AppPaths.Data, "FFmpeg");
+    internal static bool OnlyOwn; // for tests, as if this PC had no other copy
+
+    /// <summary>Next to the app, the copy WorkLapse installed, on the PATH, or the copy that comes with Krita.</summary>
     public static string? FindFfmpeg()
     {
-        var places = new List<string> { AppContext.BaseDirectory, AppPaths.Data };
+        if (OnlyOwn) return Path.Combine(OwnFfmpeg, "ffmpeg.exe") is var own && File.Exists(own) ? own : null;
+        var places = new List<string> { AppContext.BaseDirectory, AppPaths.Data, OwnFfmpeg };
         places.AddRange((Environment.GetEnvironmentVariable("PATH") ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
         places.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Microsoft\WinGet\Links"));
         places.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), @"Krita (x64)\bin"));

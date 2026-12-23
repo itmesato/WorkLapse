@@ -181,7 +181,7 @@ Export uses whatever is selected. Three choices, one button:
 - **Make:** one video, one per app, or one per session
 
 Details:
-- Uses FFmpeg as a separate low-priority process. If missing, explain how to install it; don't download it silently.
+- Uses FFmpeg as a separate low-priority process. If missing, offer a button that installs it for WorkLapse only; never download it silently.
 - "Original" uses the largest monitor size in the selection. Fit and pad other frames; never stretch.
 - H.264, `yuv420p`, even dimensions. Try `h264_nvenc` and fall back to a CPU encoder.
 - Above 4096 pixels wide, use HEVC or offer to scale to 4K. **VERIFY** the encoder limit.

@@ -116,6 +116,7 @@ sealed class SettingsPage : UserControl
             Ui.Text("General", "Heading"),
             Ui.Switch("Start with Windows", StartsWithWindows, SetStartWithWindows),
             Ui.Switch("Sounds when a timelapse starts and ends", S.Sounds, on => { S.Sounds = on; window.Apply(); }),
+            ExportHelp(),
             Ui.Text("Updates", "Heading"), Updates(),
             new Expander { Header = "Advanced", Margin = new Thickness(0, 28, 0, 0), Content = Advanced() }));
         var layout = new DockPanel();
@@ -125,9 +126,23 @@ sealed class SettingsPage : UserControl
         Loaded += async (_, _) => { ShowApps(); installed ??= await Task.Run(() => AppFinder.FindInstalled([.. S.Apps])); ShowApps(); };
     }
 
+    /// <summary>Only there while FFmpeg is missing.</summary>
+    StackPanel ExportHelp()
+    {
+        if (Exporter.FindFfmpeg() is not null) return Ui.Stack();
+        StackPanel section = null!;
+        section = Ui.Stack(Ui.Text("Exporting videos", "Heading"), Ui.Row("FFmpeg isn't installed",
+            Ui.Button("Install FFmpeg", () => window.ShowCard(new FfmpegCard(window, () =>
+            {
+                section.Visibility = Visibility.Collapsed;
+                window.ShowCard(new QuestionCard("FFmpeg is installed", "You can export videos now.", "OK", () => { window.CloseCard(); return Task.CompletedTask; }, cancel: false));
+            }))), $"The free tool that makes the videos. Recording works without it. {FfmpegInstaller.Size} download."));
+        return section;
+    }
+
     StackPanel Updates()
     {
-        TextBlock result = Ui.Text("Updates come from GitHub. Nothing else in WorkLapse uses the internet.", "Note");
+        TextBlock result = Ui.Text("Updates come from GitHub. WorkLapse uses the internet only for them and for installing FFmpeg.", "Note");
         Button check = null!;
         check = Ui.Button("Check for updates", () => _ = Check());
         return Ui.Stack(
@@ -300,14 +315,6 @@ sealed class ExportCard : UserControl
     void ShowForm()
     {
         body.Children.Clear();
-        string? ffmpeg = Exporter.FindFfmpeg();
-        if (ffmpeg is null)
-        {
-            body.Children.Add(Ui.Text("Export needs FFmpeg", "Title"));
-            body.Children.Add(Ui.Text("FFmpeg is a free video tool and wasn't found on this PC. Install it from ffmpeg.org, or put ffmpeg.exe in the WorkLapse folder, then try again.", "Note", new Thickness(0, 10, 0, 0)));
-            body.Children.Add(Ui.Buttons(Ui.Button("Close", window.CloseCard)));
-            return;
-        }
         TextBox custom = Ui.Input("", 64, text =>
         {
             if (!double.TryParse(text, CultureInfo.InvariantCulture, out double v) || !double.IsFinite(v)) return "";
@@ -332,7 +339,7 @@ sealed class ExportCard : UserControl
         body.Children.Add(summary);
         Button no = Ui.Button("Cancel", window.CloseCard, "Plain");
         no.Margin = new Thickness(0, 0, 8, 0);
-        body.Children.Add(Ui.Buttons(no, Ui.Button("Export", () => _ = Run(ffmpeg), "Main")));
+        body.Children.Add(Ui.Buttons(no, Ui.Button("Export", () => _ = Run(), "Main")));
         Summarise();
     }
 
@@ -360,8 +367,9 @@ sealed class ExportCard : UserControl
         summary.Text = text;
     }
 
-    async Task Run(string ffmpeg)
+    async Task Run()
     {
+        if (Exporter.FindFfmpeg() is not { } ffmpeg) { Finish("Export didn't work", "FFmpeg is no longer on this PC. Close this and press Export again to install it.", null); return; }
         List<ExportJob> jobs = Jobs();
         body.Children.Clear();
         TextBlock text = Ui.Text("", "Quiet", new Thickness(0, 10, 0, 14));

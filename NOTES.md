@@ -122,3 +122,9 @@ Not tested yet: recovery when the capture helper is killed, sounds inside the ap
 - Windows 10 can't hide the capture border, so WorkLapse uses the GDI method there. **Not tested on Windows 10**, or on any PC but this one.
 - The installer isn't signed, so SmartScreen warns. A signing certificate costs money every year.
 - The window tests used to open one normal, visible window by accident. They now stop if any test window is on the screen.
+
+## FFmpeg button and licence (23 Dec 2026)
+
+- `FfmpegCard.cs` installs one exact build (gyan.dev 9.1 essentials, 114 MB) after checking its SHA-256. FFmpeg is GPL; it is downloaded from its own publisher and run as a separate program, not shipped with WorkLapse.
+- If that file ever disappears from GitHub, the card says so and points to ffmpeg.org. Change `Url`, `Sha256` and `Size` to move to a newer build.
+- WorkLapse is under Apache 2.0. Its `NOTICE` must stay with shared copies, which is how forks give credit.

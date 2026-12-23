@@ -17,7 +17,7 @@ sealed record Update(Version Version, string Notes, string FileUrl, string Sha25
 sealed class UpdateException(string message) : Exception(message);
 
 /// <summary>
-/// Gets new versions from this project's GitHub releases. This is the only code in WorkLapse that uses the internet.
+/// Gets new versions from this project's GitHub releases. Every download in WorkLapse goes through here.
 /// The releases are public, so nothing about the person or the PC is sent beyond a normal web request.
 /// </summary>
 static class Updater
@@ -31,7 +31,7 @@ static class Updater
     /// <summary>"owner/name", from RepositoryUrl in Directory.Build.props.</summary>
     static string Repository { get; } = new Uri(typeof(Updater).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().First(a => a.Key == "RepositoryUrl").Value!).AbsolutePath.Trim('/');
     public static Version Current { get; } = Short(typeof(Updater).Assembly.GetName().Version!);
-    static string WorkFolder => Path.Combine(AppPaths.Data, "Update");
+    internal static string WorkFolder => Path.Combine(AppPaths.Data, "Update");
     static Version Short(Version v) => new(v.Major, v.Minor, Math.Max(0, v.Build));
 
     /// <summary>The newest release if it is newer than this version, or null.</summary>
@@ -60,9 +60,18 @@ static class Updater
         CleanUp();
         Directory.CreateDirectory(WorkFolder);
         string zip = Path.Combine(WorkFolder, FileName), folder = Path.Combine(WorkFolder, "new");
-        using (HttpResponseMessage r = await Get(update.FileUrl, "application/octet-stream", cancel))
+        await Fetch(update.FileUrl, zip, update.Sha256, progress, cancel);
+        ZipFile.ExtractToDirectory(zip, folder);
+        if (Needed.Any(n => !File.Exists(Path.Combine(folder, n)))) throw new UpdateException("The release is incomplete. Nothing was changed.");
+        return folder;
+    }
+
+    /// <summary>Downloads one file and refuses it unless it is exactly the expected one.</summary>
+    internal static async Task Fetch(string url, string path, string sha256, IProgress<double> progress, CancellationToken cancel)
+    {
+        using (HttpResponseMessage r = await Get(url, "application/octet-stream", cancel))
         await using (Stream from = await r.Content.ReadAsStreamAsync(cancel))
-        await using (FileStream to = File.Create(zip))
+        await using (FileStream to = File.Create(path))
         {
             long total = r.Content.Headers.ContentLength ?? 0, done = 0;
             byte[] buffer = new byte[1 << 16];
@@ -73,11 +82,8 @@ static class Updater
                 if (total > 0) progress.Report((double)done / total);
             }
         }
-        await using (FileStream f = File.OpenRead(zip))
-            if (!Convert.ToHexString(await SHA256.HashDataAsync(f, cancel)).Equals(update.Sha256, StringComparison.OrdinalIgnoreCase)) throw new UpdateException("The download was damaged. Nothing was changed. Please try again.");
-        ZipFile.ExtractToDirectory(zip, folder);
-        if (Needed.Any(n => !File.Exists(Path.Combine(folder, n)))) throw new UpdateException("The release is incomplete. Nothing was changed.");
-        return folder;
+        await using FileStream f = File.OpenRead(path);
+        if (!Convert.ToHexString(await SHA256.HashDataAsync(f, cancel)).Equals(sha256, StringComparison.OrdinalIgnoreCase)) throw new UpdateException("The download was damaged. Nothing was changed. Please try again.");
     }
 
     /// <summary>
@@ -142,7 +148,7 @@ static class Updater
         r.Dispose();
         throw code switch
         {
-            HttpStatusCode.NotFound => new UpdateException("No release was found on GitHub."),
+            HttpStatusCode.NotFound => new UpdateException("The file or release wasn't found on GitHub."),
             HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests => new UpdateException("GitHub is limiting requests from this connection. Please try again in an hour."),
             _ => new UpdateException($"GitHub answered with an error ({(int)code}). Please try later."),
         };

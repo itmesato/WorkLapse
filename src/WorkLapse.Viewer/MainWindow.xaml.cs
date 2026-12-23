@@ -69,7 +69,7 @@ public partial class MainWindow : Window
         FullButton.Click += (_, _) => FullScreen(!fullScreen);
         ClearButton.Click += (_, _) => Select(null);
         DeleteButton.Click += (_, _) => AskDelete();
-        ExportButton.Click += (_, _) => ShowCard(new ExportCard(this, SelectedFrames(), selection is null ? InApp(RangeName()) : selection.Label));
+        ExportButton.Click += (_, _) => Export();
         SettingsButton.Click += (_, _) => ShowPage(new SettingsPage(this));
         RecorderButton.Click += (_, _) => { if (RecorderClient.Status() is null) RecorderClient.Start(); else RecorderClient.Send(RecorderMessages.TogglePause); };
 
@@ -443,6 +443,12 @@ public partial class MainWindow : Window
         Main.IsEnabled = page is null;
     }
 
+    void Export()
+    {
+        if (Exporter.FindFfmpeg() is null) ShowCard(new FfmpegCard(this, Export));
+        else ShowCard(new ExportCard(this, SelectedFrames(), selection is null ? InApp(RangeName()) : selection.Label));
+    }
+
     internal void ShowCard(UserControl card) { Play(false); Card.Child = card; Dim.Visibility = Visibility.Visible; Main.IsEnabled = false; }
     internal void CloseCard() { Card.Child = null; Dim.Visibility = Visibility.Collapsed; Main.IsEnabled = Page.Child is null; }
 
@@ -499,7 +505,7 @@ public partial class MainWindow : Window
     {
         if (e.Key == Key.Escape)
         {
-            if (Dim.IsVisible) { if (Card.Child is not (ExportCard { IsBusy: true } or UpdateCard { IsBusy: true })) CloseCard(); }
+            if (Dim.IsVisible) { if (Card.Child is not (ExportCard { IsBusy: true } or UpdateCard { IsBusy: true } or FfmpegCard { IsBusy: true })) CloseCard(); }
             else if (Page.Child is SettingsPage) ShowPage(null);
             else if (fullScreen) FullScreen(false);
             else if (selection is not null) Select(null);

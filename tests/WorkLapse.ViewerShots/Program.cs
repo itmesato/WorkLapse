@@ -35,7 +35,7 @@ static class Shots
         SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext()); // what a real click has
         try
         {
-            if (export) Export(args[1]); else if (args.Contains("features")) Features(args[1]); else if (args.Contains("update")) Updates(); else if (args.Contains("real-update")) RealUpdate(); else Pictures(args[1]);
+            if (export) Export(args[1]); else if (args.Contains("features")) Features(args[1]); else if (args.Contains("update")) Updates(); else if (args.Contains("ffmpeg")) Ffmpeg(args[1], false); else if (args.Contains("real-ffmpeg")) Ffmpeg(args[1], true); else if (args.Contains("real-update")) RealUpdate(); else Pictures(args[1]);
             Console.WriteLine("done");
             return 0;
         }
@@ -300,7 +300,7 @@ static class Shots
         Check("the same version is not an update", Get(Updater.Check()) is null);
         tag = "v0.9.0";
         Check("an older version is not an update", Get(Updater.Check()) is null);
-        code = HttpStatusCode.NotFound; Check("no release: " + Problem(() => Updater.Check()), Problem(() => Updater.Check()).StartsWith("No release"));
+        code = HttpStatusCode.NotFound; Check("no release: " + Problem(() => Updater.Check()), Problem(() => Updater.Check()).Contains("wasn't found"));
         code = HttpStatusCode.Forbidden; Check("GitHub's limit is explained", Problem(() => Updater.Check()).Contains("limiting"));
         code = HttpStatusCode.OK; tag = "v99.0.0";
 
@@ -366,6 +366,90 @@ static class Shots
             Log(w.IsVisible ? "not updated: " + string.Join(" | ", Inside<TextBlock>(Find<Border>(w, "Card")).Select(t => t.Text)) : $"updated and closed after {clock.ElapsedMilliseconds} ms");
         }
         catch (Exception e) { Log(e.ToString()); throw; }
+    }
+
+    /// <summary>The Install FFmpeg button. With real, it downloads the real one from GitHub and makes a video with it.</summary>
+    static void Ffmpeg(string source, bool real)
+    {
+        if (Directory.Exists(Exporter.OwnFfmpeg)) Directory.Delete(Exporter.OwnFfmpeg, true);
+        Exporter.OnlyOwn = true; // this PC may have another copy
+        string exe = Path.Combine(Exporter.OwnFfmpeg, "ffmpeg.exe");
+        Sample(source);
+        new Settings { Sounds = false, CheckForUpdates = false }.Repaired().Save();
+        FakeGitHub? fake = null;
+        var code = HttpStatusCode.OK;
+        byte[] served = [];
+        if (!real)
+        {
+            var m = new MemoryStream();
+            using (var z = new System.IO.Compression.ZipArchive(m, System.IO.Compression.ZipArchiveMode.Create, true))
+                foreach (string n in new[] { "x/LICENSE", "x/bin/ffmpeg.exe", "x/bin/ffplay.exe" }) { using var s = new StreamWriter(z.CreateEntry(n).Open()); s.Write("made-up " + n); }
+            served = m.ToArray();
+            FfmpegInstaller.Sha256 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(served));
+            Updater.Handler = fake = new FakeGitHub(_ => code != HttpStatusCode.OK ? new HttpResponseMessage(code) : new HttpResponseMessage { Content = new ByteArrayContent(served) });
+        }
+        MainWindow w = Open();
+        Until(() => Find<Image>(w, "Preview").Source is not null, 5000);
+        UserControl? Card() => Find<Border>(w, "Card").Child as UserControl;
+        bool Says(string text) => Card() is { } c && Inside<TextBlock>(c).Any(t => t.Text.Contains(text));
+        Button? Named(DependencyObject? where, string text) => where is null ? null : Inside<Button>(where).FirstOrDefault(b => b.Content as string == text);
+        void Press(Button? b) => (b ?? throw new Exception("button not found")).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        bool Clean() => !File.Exists(Path.Combine(Updater.WorkFolder, "ffmpeg.zip")) && !File.Exists(Path.Combine(Updater.WorkFolder, "ffmpeg.exe"));
+
+        Click(w, "ExportButton"); Wait(300);
+        Shot(w, "m-missing");
+        Check("without FFmpeg, Export offers to install it", Named(Card(), "Install FFmpeg") is not null);
+        Check("nothing is downloaded before the button is pressed", fake is null || fake.Asked.Count == 0);
+        if (real)
+        {
+            var clock = Stopwatch.StartNew();
+            Press(Named(Card(), "Install FFmpeg")); Wait(1500);
+            Shot(w, "m-downloading");
+            Press(Named(Card(), "Cancel"));
+            Until(() => Named(Card(), "Install FFmpeg") is not null, 5000);
+            Check("Cancel stops the download and leaves nothing", Named(Card(), "Install FFmpeg") is not null && Clean() && !File.Exists(exe));
+            clock.Restart();
+            Press(Named(Card(), "Install FFmpeg"));
+            Until(() => Card() is ExportCard || Named(Card(), "Try again") is not null, 60000);
+            Console.WriteLine($"installed in {clock.Elapsed.TotalSeconds:0.0} s, {(File.Exists(exe) ? new FileInfo(exe).Length >> 20 : 0)} MB on disk");
+        }
+        else
+        {
+            byte[] good = served;
+            served = [.. good]; served[good.Length / 2] ^= 1;
+            Press(Named(Card(), "Install FFmpeg")); Until(() => Named(Card(), "Try again") is not null, 5000);
+            Shot(w, "m-failed");
+            Check("a changed file is refused and nothing is installed", Says("damaged") && Says("ffmpeg.org") && Clean() && !File.Exists(exe));
+            served = good; code = HttpStatusCode.NotFound;
+            Press(Named(Card(), "Try again")); Until(() => Says("wasn't found on GitHub"), 5000);
+            Check("a missing file is explained", Says("wasn't found on GitHub") && !File.Exists(exe));
+            code = HttpStatusCode.OK;
+            Press(Named(Card(), "Not now")); Wait(100);
+            Check("Not now closes it", Card() is null && Find<Grid>(w, "Main").IsEnabled);
+
+            // The same from Settings
+            Click(w, "SettingsButton"); Wait(1200);
+            Border page = Find<Border>(w, "Page");
+            Named(page, "Install FFmpeg")!.BringIntoView(); Wait(200);
+            Shot(w, "m-settings");
+            Press(Named(page, "Install FFmpeg")); Wait(200);
+            Press(Named(Card(), "Install FFmpeg")); Until(() => Says("FFmpeg is installed"), 5000);
+            Check("Settings installs it too, and its section goes away", Says("FFmpeg is installed") && !Named(page, "Install FFmpeg")!.IsVisible);
+            Check("only FFmpeg and its licence are kept", Directory.GetFiles(Exporter.OwnFfmpeg).Select(Path.GetFileName).Order().SequenceEqual(["ffmpeg.exe", "LICENSE.txt"]) && File.ReadAllText(exe) == "made-up x/bin/ffmpeg.exe" && Clean());
+            Press(Named(Card(), "OK")); w.ShowPage(null); Wait(100);
+            Click(w, "ExportButton"); Wait(200);
+        }
+        Check("then Export opens as usual", Card() is ExportCard && Named(Card(), "Export") is not null);
+        if (real)
+        {
+            Press(Named(Card(), "Export"));
+            Until(() => Named(Card(), "Close") is not null, 60000);
+            Shot(w, "m-exported");
+            var video = new DirectoryInfo(AppPaths.Exports).GetFiles("*.mp4").FirstOrDefault();
+            Check($"it makes a real video ({video?.Name}, {video?.Length / 1024} KB)", Says("Done") && video is { Length: > 10000 });
+        }
+        w.Close();
+        if (failed > 0) throw new Exception(failed + " checks failed");
     }
 
     static void Export(string source)

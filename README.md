@@ -4,8 +4,11 @@ A quiet timelapse recorder for creative work on Windows. It takes a snapshot of 
 
 ## [Download WorkLapse for Windows](https://github.com/itmesato/WorkLapse/releases/latest/download/WorkLapse-Setup.exe)
 
+> [!IMPORTANT]
+> **Windows will probably show a blue "Windows protected your PC" message.** It appears because the installer isn't signed: a signing certificate costs money every year. If you downloaded it from this page, click **More info**, then **Run anyway**.
+
 1. Open **WorkLapse-Setup.exe**. You don't need administrator rights or anything else installed.
-2. Windows may say it protected your PC, because the installer isn't signed. If you downloaded it from this page, click **More info**, then **Run anyway**.
+2. If the blue message appears, click **More info**, then **Run anyway**.
 3. Check the list of apps and press **Start**. Nothing is recorded before that.
 
 Works on 64-bit Windows 11. It should also work on Windows 10 (2004 or later), but that hasn't been tested.
@@ -13,7 +16,7 @@ Works on 64-bit Windows 11. It should also work on Windows 10 (2004 or later), b
 ## Your privacy
 
 - Snapshots stay on your PC, in `Pictures\Worklapse`. There is no account and no tracking.
-- WorkLapse goes online only to check GitHub for updates, and you can turn that off in Settings.
+- WorkLapse goes online only to check GitHub for updates, which you can turn off in Settings, and to install FFmpeg if you ask it to.
 - Each snapshot shows the **whole monitor**, including notifications and other visible windows. Check them before sharing.
 
 ## Using it
@@ -33,11 +36,27 @@ The tray icon shows a dot while recording and turns into a small camera when it 
 
 The gear opens Settings: apps, how often, image size, screen and folder. To record another app, use **Add an app or shortcut**. If a shortcut only starts a launcher, open the app and use **Add an open app** instead.
 
-**Exporting videos needs [FFmpeg](https://ffmpeg.org/download.html)**, a free video tool. WorkLapse finds it if it's on your PATH, in the WorkLapse folder, or came with Krita. Videos are saved in `%USERPROFILE%\WorkLapse\Exports`.
+Videos are saved in `%USERPROFILE%\WorkLapse\Exports`.
+
+### If you don't have FFmpeg
+
+Exporting videos needs [FFmpeg](https://ffmpeg.org), a free video tool. Recording and scrubbing work without it.
+
+If it isn't on your PC, WorkLapse shows an **Install FFmpeg** button when you press **Export**, and in Settings. It downloads 114 MB from GitHub ([gyan.dev's build](https://github.com/GyanD/codexffmpeg/releases/tag/9.1)), checks that the file is the expected one, and puts it in `%USERPROFILE%\WorkLapse\FFmpeg` for WorkLapse only. A copy on your PATH, or the one that comes with Krita, is used if you already have it.
 
 ## Updating and removing
 
-When a new version is out, **Update to ...** appears at the top of the window. To remove WorkLapse, use **Settings > Apps** in Windows. Your snapshots, videos and settings stay until you delete them.
+When a new version is out, **Update to ...** appears at the top of the window. To remove WorkLapse, use **Settings > Apps** in Windows. Your snapshots, videos and settings stay until you delete them, and so does FFmpeg if WorkLapse installed it.
+
+## Changing and sharing it
+
+WorkLapse is open source under the [Apache License 2.0](LICENSE). You can use it, change it and share your own version, also commercially.
+
+If you share your version, keep the [LICENSE](LICENSE) and [NOTICE](NOTICE) files, say which files you changed, and give credit. This line is enough:
+
+> A fork of [WorkLapse](https://github.com/itmesato/WorkLapse) by itmesato.
+
+Also change `RepositoryUrl` in `Directory.Build.props` to your own repository. Otherwise your version will update itself back to this one.
 
 ## For developers
 
