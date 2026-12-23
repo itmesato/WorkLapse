@@ -1,0 +1,69 @@
+<Window x:Class="WorkLapse.Viewer.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:v="clr-namespace:WorkLapse.Viewer"
+        Title="WorkLapse" Width="1240" Height="820" MinWidth="820" MinHeight="560" WindowStartupLocation="CenterScreen" Icon="app.ico"
+        Background="{StaticResource Back}" Foreground="{StaticResource Text}" FontFamily="{StaticResource Ui}" FontSize="13" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+  <Grid>
+    <Grid x:Name="Main" Margin="24,12,24,18">
+      <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+
+      <Grid x:Name="TopBar" Margin="0,0,0,12">
+        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+        <StackPanel x:Name="AppBar" Grid.Row="1" Orientation="Horizontal" Margin="-14,8,0,0" Visibility="Collapsed">
+          <Button x:Name="BackButton" Style="{StaticResource Plain}" ToolTip="Back to all apps (Esc)"><StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE72B;" FontFamily="{StaticResource Icons}" FontSize="12" VerticalAlignment="Center" Margin="0,1,8,0" /><TextBlock Text="All apps" /></StackPanel></Button>
+          <TextBlock x:Name="AppText" FontWeight="SemiBold" VerticalAlignment="Center" Margin="6,0,0,0" /></StackPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+          <Button x:Name="Earlier" Style="{StaticResource Icon}" Content="&#xE76B;" FontSize="11" ToolTip="Earlier" Margin="-10,0,0,0" />
+          <TextBlock x:Name="DateText" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0" />
+          <Button x:Name="Later" Style="{StaticResource Icon}" Content="&#xE76C;" FontSize="11" ToolTip="Later" />
+        </StackPanel>
+        <Border Style="{StaticResource ChoiceBox}" Background="Transparent" HorizontalAlignment="Center"><StackPanel Orientation="Horizontal">
+          <RadioButton x:Name="AppsView" Style="{StaticResource Choice}" GroupName="View">Apps</RadioButton>
+          <RadioButton x:Name="DayView" Style="{StaticResource Choice}" GroupName="View" IsChecked="True">Day</RadioButton>
+          <RadioButton x:Name="WeekView" Style="{StaticResource Choice}" GroupName="View">Week</RadioButton>
+          <RadioButton x:Name="AllView" Style="{StaticResource Choice}" GroupName="View">All</RadioButton></StackPanel></Border>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+          <Button x:Name="UpdateButton" Margin="0,0,8,0" Visibility="Collapsed" />
+          <Button x:Name="RecorderButton" Style="{StaticResource Plain}"><StackPanel Orientation="Horizontal">
+            <Ellipse x:Name="RecorderDot" Width="8" Height="8" Margin="0,1,8,0" Fill="{StaticResource Muted}" /><TextBlock x:Name="RecorderText" Foreground="{StaticResource Muted}" /></StackPanel></Button>
+          <Button x:Name="SettingsButton" Style="{StaticResource Icon}" Content="&#xE713;" ToolTip="Settings" Margin="0,0,-8,0" />
+        </StackPanel>
+      </Grid>
+
+      <Grid Grid.Row="1" x:Name="Stage" Background="Transparent">
+        <Image x:Name="Preview" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+        <StackPanel x:Name="Empty" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="Collapsed">
+          <TextBlock x:Name="EmptyText" FontSize="20" HorizontalAlignment="Center" />
+          <TextBlock x:Name="EmptyHint" Style="{StaticResource Quiet}" HorizontalAlignment="Center" Margin="0,8,0,0" /></StackPanel>
+        <Border x:Name="Tracks" Style="{StaticResource ChoiceBox}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8" Visibility="Collapsed"><StackPanel x:Name="TrackChoices" Orientation="Horizontal" /></Border>
+      </Grid>
+
+      <ScrollViewer Grid.Row="1" Grid.RowSpan="4" x:Name="AppsArea" VerticalScrollBarVisibility="Auto" Visibility="Collapsed"><WrapPanel x:Name="AppCards" Margin="0,8,0,0" /></ScrollViewer>
+
+      <Grid Grid.Row="2" x:Name="InfoBar" Margin="0,10,0,10">
+        <TextBlock x:Name="InfoText" VerticalAlignment="Center" HorizontalAlignment="Left" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,-8,0">
+          <CheckBox x:Name="SkipGaps" IsChecked="True" Foreground="{StaticResource Muted}" Margin="0,0,18,0" ToolTip="Take breaks out of the timeline">Skip gaps</CheckBox>
+          <Button x:Name="PlayButton" Style="{StaticResource Icon}" Content="&#xE768;" ToolTip="Play (Space)" />
+          <Button x:Name="SpeedButton" Style="{StaticResource Plain}" Content="1x" Width="52" Padding="0,8" ToolTip="Playback speed" />
+          <Button x:Name="FullButton" Style="{StaticResource Icon}" Content="&#xE740;" ToolTip="Full screen (F)" />
+        </StackPanel>
+      </Grid>
+
+      <ScrollViewer Grid.Row="3" x:Name="TimelineArea" MaxHeight="216" VerticalScrollBarVisibility="Auto"><v:Timeline x:Name="Line" /></ScrollViewer>
+
+      <Grid Grid.Row="4" x:Name="BottomBar" Margin="0,8,0,0">
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Left" Orientation="Horizontal">
+          <TextBlock x:Name="SelectionText" /><TextBlock x:Name="SpaceText" Style="{StaticResource Quiet}" Margin="16,0,0,0" /></StackPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+          <Button x:Name="ClearButton" Style="{StaticResource Plain}" Foreground="{StaticResource Muted}">Clear selection</Button>
+          <Button x:Name="DeleteButton" Style="{StaticResource Plain}" Foreground="{StaticResource Muted}" Margin="0,0,8,0">Delete</Button>
+          <Button x:Name="ExportButton" Style="{StaticResource Main}">Export</Button></StackPanel>
+      </Grid>
+    </Grid>
+
+    <!-- Settings and first run cover the whole window; Export and questions float over it -->
+    <Border x:Name="Page" Background="{StaticResource Back}" Visibility="Collapsed" />
+    <Grid x:Name="Dim" Background="#B0111214" Visibility="Collapsed">
+      <Border x:Name="Card" Background="{StaticResource Panel}" CornerRadius="12" Padding="28,24" Width="500" HorizontalAlignment="Center" VerticalAlignment="Center" /></Grid>
+  </Grid>
+</Window>

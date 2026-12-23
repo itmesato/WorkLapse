@@ -1,0 +1,12 @@
+bin/
+obj/
+.vs/
+.claude/
+*.user
+*.lnk
+*.log
+*.zip
+settings.json
+monitors.txt
+Captures/
+Exports/
