@@ -16,7 +16,7 @@ using WorkLapse.Viewer;
 // Usage: WorkLapse.ViewerShots <data folder> <folder with .jpg captures> <output folder> [export|features|update|real-update]
 // Run it with the published app's settings, or it can pass while the app crashes:
 //   dotnet exec --runtimeconfig <App>\WorkLapse.Viewer.runtimeconfig.json WorkLapse.ViewerShots.dll ...
-static class Shots
+static partial class Shots
 {
     static string output = "";
 
@@ -35,7 +35,7 @@ static class Shots
         SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext()); // what a real click has
         try
         {
-            if (export) Export(args[1]); else if (args.Contains("features")) Features(args[1]); else if (args.Contains("update")) Updates(); else if (args.Contains("ffmpeg")) Ffmpeg(args[1], false); else if (args.Contains("real-ffmpeg")) Ffmpeg(args[1], true); else if (args.Contains("real-update")) RealUpdate(); else Pictures(args[1]);
+            if (export) Export(args[1]); else if (args.Contains("features")) Features(args[1]); else if (args.Contains("update")) Updates(); else if (args.Contains("showcase")) Showcase(); else if (args.Contains("ffmpeg")) Ffmpeg(args[1], false); else if (args.Contains("real-ffmpeg")) Ffmpeg(args[1], true); else if (args.Contains("real-update")) RealUpdate(); else Pictures(args[1]);
             Console.WriteLine("done");
             return 0;
         }

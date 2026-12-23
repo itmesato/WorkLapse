@@ -343,8 +343,8 @@ Keep Windows calls behind interfaces so this logic can be tested without a deskt
 
 ```
 WorkLapse/
-  PLAN.md
-  NOTES.md                    measurements and decisions
+  docs/PLAN.md
+  docs/NOTES.md                 measurements and decisions
   src/WorkLapse.Core/         shared logic: states, naming, sessions, settings
   src/WorkLapse.Recorder/     tray and capture (Native AOT)
   src/WorkLapse.Viewer/       timeline, export, settings (WPF)
